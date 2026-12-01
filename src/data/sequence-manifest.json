@@ -1,0 +1,41 @@
+{
+  "basePath": "/film",
+  "kind": "real-footage",
+  "version": "9398ee7f1879",
+  "desktop": {
+    "count": 180,
+    "width": 1920,
+    "height": 1080
+  },
+  "retina": {
+    "count": 0,
+    "width": 3840,
+    "height": 2160
+  },
+  "qhd": {
+    "count": 0,
+    "width": 2560,
+    "height": 1440
+  },
+  "mobile": {
+    "count": 120,
+    "width": 1080,
+    "height": 1920
+  },
+  "preview": {
+    "desktop": {
+      "src": "/film-preview/desktop.webp",
+      "count": 48,
+      "columns": 8,
+      "width": 480,
+      "height": 270
+    },
+    "mobile": {
+      "src": "/film-preview/mobile.webp",
+      "count": 36,
+      "columns": 6,
+      "width": 270,
+      "height": 480
+    }
+  }
+}
