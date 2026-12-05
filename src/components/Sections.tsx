@@ -12,10 +12,13 @@ import {
   home,
   leadership,
   projectCoords,
+  projectImages,
   projects,
   site,
   statusLabel,
+  statusText,
   statuses,
+  type Project,
   type ProjectStatus,
 } from "@/data/site";
 
@@ -56,23 +59,105 @@ function Marquee({ items }: { items: string[] }) {
   );
 }
 
-/** Homepage "Our developments": a selection of projects as large split cards, then a link to all. */
+function DevelopmentCard({ p, index, isLead = false }: { p: Project; index: number; isLead?: boolean }) {
+  const images = projectImages(p);
+  const [imgIdx, setImgIdx] = useState(0);
+  const stepImg = (d: number) => setImgIdx((n) => (n + d + images.length) % images.length);
+  const num = pad(index + 1);
+
+  return (
+    <Reveal delay={Math.min(index, 3) * 0.06} distance={24} className={isLead ? "dev-grid__lead" : undefined}>
+      <article className={`dev-card${isLead ? " dev-card--lead" : ""}`}>
+        <div className="dev-card__media">
+          {images.map((src, n) => (
+            <img
+              key={src}
+              src={src}
+              alt={n === 0 ? p.name : `${p.name}, image ${n + 1}`}
+              width="1100"
+              height="680"
+              loading={isLead && n === 0 ? "eager" : "lazy"}
+              decoding="async"
+              data-active={n === imgIdx}
+            />
+          ))}
+          <div className="dev-card__scrim" aria-hidden="true" />
+          <span className="dev-card__num" aria-hidden="true">{num}</span>
+          <span className="pcard__status">
+            <i className={`dot dot--${p.status}`} />
+            {statusLabel[p.status]}
+          </span>
+          <span className="image-overlay-label">Artistic impression</span>
+          {images.length > 1 && (
+            <div className="pcard__nav">
+              <button className="pcard__arrow" onClick={() => stepImg(-1)} aria-label={`Previous image of ${p.name}`}>
+                <ChevronLeft size={16} />
+              </button>
+              <span className="pcard__count">{imgIdx + 1} / {images.length}</span>
+              <button className="pcard__arrow" onClick={() => stepImg(1)} aria-label={`Next image of ${p.name}`}>
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
+        </div>
+        <div className="dev-card__body">
+          <div className="dev-card__top">
+            <span className="dev-card__index">Development {num}</span>
+            <span className="dev-card__cat">{p.location ?? p.city ?? "Residential"}</span>
+          </div>
+          <h3 className="h-card dev-card__title">{p.name}</h3>
+          <p className="dev-card__desc">{p.summary ?? statusText[p.status]}</p>
+          <dl className="dev-card__specs">
+            <div>
+              <dt>Status</dt>
+              <dd>{p.status}</dd>
+            </div>
+            <div>
+              <dt>Category</dt>
+              <dd>Residential</dd>
+            </div>
+            <div>
+              <dt>Developer</dt>
+              <dd>{site.name}</dd>
+            </div>
+          </dl>
+          <div className="dev-card__actions">
+            <Link className="link-arrow" href={`/projects/${p.slug}/`}>
+              Explore details <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+            <Link className="dev-card__enquire" href={`/contact/?project=${encodeURIComponent(p.name)}`}>
+              Enquire
+            </Link>
+          </div>
+        </div>
+      </article>
+    </Reveal>
+  );
+}
+
+/** Homepage "Our developments": asymmetric architectural showcase of featured projects. */
 export function ResidentialProjects() {
   const c = home.projects;
-  const list = c.featured.map((slug) => projects.find((p) => p.slug === slug)).filter((p) => p !== undefined);
+  const list = c.featured.map((slug) => projects.find((p) => p.slug === slug)).filter((p): p is Project => p !== undefined);
+  const [lead, ...rest] = list;
+  const cols = rest.length === 1 ? 1 : rest.length === 2 ? 2 : 3;
+
   return (
     <section className="section" id="projects">
       <div className="wrap">
         <SecHead eyebrow={c.eyebrow} title={c.title}>
           <p className="lead">{c.body}</p>
         </SecHead>
-        <div className="projects__list">
-          {list.map((p, i) => (
-            <ProjectCard key={p.slug} p={p} index={i} variant="feature" />
+
+        <div className="dev-grid" data-cols={cols}>
+          {lead && <DevelopmentCard p={lead} index={0} isLead />}
+          {rest.map((p, i) => (
+            <DevelopmentCard key={p.slug} p={p} index={i + 1} />
           ))}
         </div>
+
         <Reveal className="projects__more">
-          <Link className="btn btn--ghost" href="/projects/">View All Projects <Arrow /></Link>
+          <Link className="btn btn--ghost" href="/projects/">View All {projects.length} Projects <Arrow /></Link>
         </Reveal>
       </div>
       <div className="projects__marquee">
@@ -147,18 +232,90 @@ function Timeline() {
   );
 }
 
-/** Homepage "About" section: two-tone heading, lead copy and the chapter timeline. */
+/** Homepage "About Rathore Group": architectural editorial spread with core values, foundation & mission/vision. */
 export function Story() {
   const s = home.story;
+  const values = aboutPage.values.items;
+  const foundation = chapters[0];
+  const pillars = [aboutPage.mission, aboutPage.vision];
+
   return (
     <section className="section section--alt" id="about">
       <div className="wrap">
-        <SecHead eyebrow={s.eyebrow} title={s.title}>
-          <div className="about__lead">
-            {s.paras.map((p) => <p key={p.slice(0, 30)}>{p}</p>)}
+        <div className="about-intro">
+          <div className="about-intro__left">
+            <Reveal><p className="eyebrow" style={{ marginBottom: 22 }}>{s.eyebrow}</p></Reveal>
+            <h2 className="h-section"><MaskLines lines={s.title} accent={s.title.length - 1} /></h2>
+            <Reveal delay={0.1}>
+              <blockquote className="about-motto">
+                <p>“Embracing the Brilliance &amp; delivering the Change”</p>
+                <footer>Est. {site.founded} · Mumbai</footer>
+              </blockquote>
+            </Reveal>
           </div>
-        </SecHead>
-        <Reveal distance={30}><Timeline /></Reveal>
+
+          <Reveal delay={0.12} className="about-intro__right">
+            <div className="about__lead">
+              {s.paras.map((p) => <p key={p.slice(0, 30)}>{p}</p>)}
+            </div>
+            <div className="about-intro__actions">
+              <Link className="btn btn--ghost" href="/about/">
+                Our Story &amp; Leadership <Arrow />
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+
+        <Reveal delay={0.08}>
+          <div className="about-values" aria-label="Core values">
+            {values.map((name, i) => {
+              const Icon = valueIcons[i] ?? Award;
+              return (
+                <div className="about-val" key={name}>
+                  <div className="about-val__top">
+                    <span className="about-val__num">{pad(i + 1)}</span>
+                    <span className="about-val__icon"><Icon size={18} strokeWidth={1.6} aria-hidden="true" /></span>
+                  </div>
+                  <h3 className="about-val__name">{name}</h3>
+                </div>
+              );
+            })}
+          </div>
+        </Reveal>
+
+        <div className="about-chapters">
+          <Reveal distance={24} className="about-foundation-wrap">
+            <article className="about-foundation">
+              <img
+                src={foundation.images[0]}
+                alt={foundation.title}
+                width="900"
+                height="1000"
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="about-foundation__scrim" aria-hidden="true" />
+              <span className="image-overlay-label">{foundation.note ?? "Illustrative image"}</span>
+              <div className="about-foundation__body">
+                <span className="about-foundation__kicker">{foundation.era} · {foundation.kicker}</span>
+                <h3 className="about-foundation__title">{foundation.title}</h3>
+                <p className="about-foundation__text">{foundation.body[0]}</p>
+              </div>
+            </article>
+          </Reveal>
+
+          <div className="about-statements">
+            {pillars.map((item, i) => (
+              <Reveal key={item.label} delay={i * 0.08} distance={20}>
+                <article className="about-statement">
+                  <span className="about-statement__label">{item.label}</span>
+                  <h3 className="about-statement__title">{item.title}</h3>
+                  <p className="about-statement__body">{item.body}</p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

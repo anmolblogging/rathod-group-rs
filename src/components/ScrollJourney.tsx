@@ -38,6 +38,12 @@ export default function ScrollJourney() {
     if (!context) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mobile = matchMedia("(max-width: 700px)").matches;
+    // Touch scrolling is already smooth (finger + momentum), so the film should track it almost
+    // directly. The longer ease is only for mouse wheels, which move in coarse steps; on a phone
+    // it just makes the film trail behind the finger.
+    const touch = matchMedia("(pointer: coarse)").matches;
+    const easeMs = touch ? 35 : 120;
+    const progressBar = root.querySelector<HTMLElement>(".journey-progress > span");
     const retina = !mobile && matchMedia("(min-resolution: 1.5dppx), (min-width: 1921px)").matches;
     const variant = mobile ? "mobile" : retina ? "retina" : "desktop";
     // Speed-aware resolution, like a video player. Fast scrolling plays the light 1080p frames
@@ -46,8 +52,14 @@ export default function ScrollJourney() {
     // can't do both: 1080p alone looks soft when moving slowly, 1440p/4K can't decode fast enough
     // for a quick flick.
     const retinaFrames = retina && sequence.retina.count === sequence.desktop.count;
-    const scrubVariant: "mobile" | "desktop" = mobile ? "mobile" : "desktop";
-    const detailVariant: "qhd" | null = retinaFrames && sequence.qhd.count === sequence.desktop.count ? "qhd" : null;
+    // Phones get the same trick: scrub with light 720p frames (~2.2× fewer pixels to decode, so
+    // decoding keeps up with a flick), and upgrade to the full 1080p phone frame once the scroll
+    // slows down enough for the eye to see the extra detail.
+    const mobileLite = mobile && sequence.mobileLite.count === sequence.mobile.count;
+    const scrubVariant: "mobile" | "mobileLite" | "desktop" = mobile ? (mobileLite ? "mobileLite" : "mobile") : "desktop";
+    const detailVariant: "qhd" | "mobile" | null = mobileLite
+      ? "mobile"
+      : retinaFrames && sequence.qhd.count === sequence.desktop.count ? "qhd" : null;
     const hqVariant: "retina" | null = retinaFrames ? "retina" : null;
     const count = sequence[mobile ? "mobile" : "desktop"].count;
     const previewSpec = sequence.preview[mobile ? "mobile" : "desktop"];
@@ -59,9 +71,10 @@ export default function ScrollJourney() {
     let fullQuality = false;
     // Decoded frames kept around the playhead, evicted by distance
     // (≈7MB each at 1080p); a few 1440p detail frames (≈13MB) sit around the playhead.
-    const limit = mobile ? 14 : 24;
+    // Light phone frames are ~3MB decoded, so phones can hold a wider window than before.
+    const limit = mobile ? (mobileLite ? 26 : 14) : 24;
     const concurrency = mobile ? 3 : 5;
-    const ahead = mobile ? 10 : 16;
+    const ahead = mobile ? (mobileLite ? 16 : 10) : 16;
     const behind = mobile ? 4 : 6;
     const cache = new Map<number, Frame>();
     const detailCache = new Map<number, Frame>();
@@ -538,13 +551,15 @@ export default function ScrollJourney() {
       const progress = reduced
         ? 0
         : Math.max(0, Math.min(1, -rect.top / distance));
-      root.style.setProperty("--journey-progress", String(progress));
+      // Set on the bar itself, not the section: a custom property on the section would make the
+      // browser recalculate styles for the whole hero on every scroll frame.
+      if (progressBar && progressBar.offsetParent) progressBar.style.setProperty("--journey-progress", String(progress));
       const visible = rect.bottom > 0 && rect.top < innerHeight;
       if (shown < 0 || reduced || !visible) shown = progress;
       else {
-        // Frame-rate independent ease-out (~120ms time constant).
+        // Frame-rate independent ease-out (time constant: easeMs).
         const dt = Math.min(64, now - lastTime || 16);
-        shown += (progress - shown) * (1 - Math.exp(-dt / 120));
+        shown += (progress - shown) * (1 - Math.exp(-dt / easeMs));
         if (Math.abs(progress - shown) * (count - 1) < 0.08) shown = progress;
       }
       lastTime = now;

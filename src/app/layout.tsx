@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Navbar, Footer } from "@/components/SiteChrome";
+import Preloader from "@/components/Preloader";
 import "./globals.css";
 import "./site.css";
 
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
+        <Preloader />
         <Navbar />
         <main id="main">{children}</main>
         <Footer />
