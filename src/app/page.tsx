@@ -1,12 +1,13 @@
 import ScrollJourney from "@/components/ScrollJourney";
-import { ResidentialProjects, Story, Portfolio, ContactSection, CtaBand } from "@/components/Sections";
+import PropertySpotlight from "@/components/PropertySpotlight";
+import { Story, Portfolio, ContactSection, CtaBand } from "@/components/Sections";
 import "./hero.css";
 
 export default function Home() {
   return (
     <>
       <ScrollJourney />
-      <ResidentialProjects />
+      <PropertySpotlight />
       <Story />
       <Portfolio />
       <ContactSection />
