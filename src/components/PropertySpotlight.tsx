@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { projects, statusLabel, statusText, type Project } from "@/data/site";
 
 type SlideItem = {
@@ -67,17 +67,6 @@ export default function PropertySpotlight() {
       if (raf) cancelAnimationFrame(raf);
     };
   }, [slides.length]);
-
-  const scrollToSlide = (index: number) => {
-    const section = sectionRef.current;
-    if (!section || slides.length <= 1) return;
-    const clamped = Math.max(0, Math.min(slides.length - 1, index));
-    const top = section.getBoundingClientRect().top + window.scrollY;
-    const scrollable = Math.max(section.offsetHeight - window.innerHeight, 0);
-    const zoneCenter = (clamped + 0.5) / slides.length;
-    const dest = clamped === 0 ? top : clamped === slides.length - 1 ? top + scrollable : top + zoneCenter * scrollable;
-    window.scrollTo({ top: dest, behavior: "smooth" });
-  };
 
   if (slides.length === 0) return null;
 
@@ -152,24 +141,6 @@ export default function PropertySpotlight() {
             <span className="spotlight__hint">Scroll to swipe · {pad(active + 1)} of {pad(slides.length)}</span>
             <div className="spotlight__progress" aria-hidden="true">
               <span style={{ width: `${((active + 1) / slides.length) * 100}%` }} />
-            </div>
-            <div className="spotlight__arrows">
-              <button
-                className="circ circ--dark"
-                onClick={() => scrollToSlide(active - 1)}
-                disabled={active === 0}
-                aria-label="Previous property"
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <button
-                className="circ circ--dark"
-                onClick={() => scrollToSlide(active + 1)}
-                disabled={active === slides.length - 1}
-                aria-label="Next property"
-              >
-                <ChevronRight size={18} />
-              </button>
             </div>
           </div>
         </div>
