@@ -39,7 +39,8 @@
   inset: 0;
   z-index: -2;
   background:
-    linear-gradient(0deg, #06111fcc 0%, transparent 30%),
+    linear-gradient(0deg, #06111fd9 0%, transparent 48%),
+    linear-gradient(90deg, #06111fa6 0%, transparent 55%),
     linear-gradient(180deg, #06131b8c, transparent 24%);
 }
 .journey-load-status {
@@ -109,11 +110,11 @@
   background: #c5a55a;
 }
 .journey-copy h1 {
-  font-size: clamp(64px, 7.9vw, 132px);
+  font-size: clamp(40px, 5.2vw, 82px);
   font-weight: 600;
-  line-height: 0.98;
-  letter-spacing: -0.05em;
-  word-spacing: 0.045em;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  word-spacing: 0.04em;
   text-wrap: balance;
 }
 .journey-copy h1 > span {

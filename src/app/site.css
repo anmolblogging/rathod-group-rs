@@ -518,16 +518,15 @@ html.is-preloading, html.is-preloading body { overflow: hidden; }
   .hdr-menu-nav a { animation: none; opacity: 1; transform: none; }
 }
 
-/* ================================================================ Property Spotlight (Scroll-driven 3-slide showcase) */
-.spotlight { position: relative; height: 300svh; background: #0e1013; color: var(--inv-ink); }
-.spotlight__sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+/* ================================================================ Property Spotlight (3-slide showcase) */
+.spotlight { position: relative; height: 100svh; min-height: 620px; background: #0e1013; color: var(--inv-ink); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
 
 .spotlight__viewport { position: absolute; inset: 0; z-index: 1; overflow: hidden; }
 .spotlight__track { display: flex; height: 100%; will-change: transform; transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1); }
 .spotlight__slide { position: relative; flex: 0 0 100%; width: 100%; height: 100%; display: flex; align-items: flex-end; padding-bottom: clamp(92px, 12vh, 124px); }
 
 .spotlight__media { position: absolute; inset: 0; overflow: hidden; background: #0e1013; }
-.spotlight__media img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.spotlight__media img { width: 100%; height: 100%; object-fit: cover; object-position: center; filter: contrast(1.06) saturate(1.08) brightness(1.02); }
 .spotlight__label { top: clamp(88px, 11vh, 118px); bottom: auto; right: 24px; }
 
 .spotlight__content { position: relative; z-index: 3; }
@@ -536,8 +535,8 @@ html.is-preloading, html.is-preloading body { overflow: hidden; }
 .spotlight__status { position: static; }
 .spotlight__index { font-size: 11.5px; font-weight: 600; letter-spacing: 0.18em; color: rgba(245, 245, 240, 0.72); font-variant-numeric: tabular-nums; }
 .spotlight__tagline { font-size: 11.5px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-bright); margin-bottom: 8px; }
-.spotlight__title { color: #fff; font-size: clamp(32px, 4.4vw, 54px); margin-bottom: 12px; }
-.spotlight__desc { font-size: 15px; line-height: 1.6; color: rgba(245, 245, 240, 0.84); max-width: 42ch; margin-bottom: 22px; }
+.spotlight__title { color: #fff; font-size: clamp(26px, 3.2vw, 42px); margin-bottom: 10px; }
+.spotlight__desc { font-size: 14px; line-height: 1.58; color: rgba(245, 245, 240, 0.84); max-width: 40ch; margin-bottom: 20px; }
 .spotlight__actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .spotlight__bottom { position: relative; z-index: 5; padding-bottom: 24px; }
@@ -545,6 +544,8 @@ html.is-preloading, html.is-preloading body { overflow: hidden; }
 .spotlight__hint { font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(245, 245, 240, 0.72); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .spotlight__progress { flex: 1; height: 2px; background: rgba(245, 245, 240, 0.18); border-radius: var(--r-pill); overflow: hidden; }
 .spotlight__progress span { display: block; height: 100%; width: 33.333%; background: var(--accent-bright); transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+.spotlight__arrows { display: flex; gap: 10px; }
+.spotlight__arrows .circ--dark { background: rgba(14, 16, 19, 0.7); backdrop-filter: blur(8px); }
 
 @media (max-width: 900px) {
   .spotlight__slide { padding-bottom: 86px; }

@@ -11,6 +11,33 @@ import sequence from "@/data/sequence-manifest.json";
  */
 /** Scroll stops through the film. The hero shows footage only, no overlay copy. */
 const chapters = ["The foundation", "The structure", "The form", "The home", "The address"];
+const chapterCopy = [
+  {
+    eyebrow: "01 · The foundation",
+    lines: ["Grounded in", "vision."],
+    body: "Every landmark begins long before the first stone is laid—with purpose, precision, and trust.",
+  },
+  {
+    eyebrow: "02 · The structure",
+    lines: ["Engineered", "to endure."],
+    body: "Disciplined construction and structural integrity rising floor by floor.",
+  },
+  {
+    eyebrow: "03 · The form",
+    lines: ["Shaped by", "craft."],
+    body: "Thoughtful proportions, natural light, and materials chosen to age with grace.",
+  },
+  {
+    eyebrow: "04 · The home",
+    lines: ["Designed for", "living."],
+    body: "Spaces conceived around warmth, privacy, and everyday calm.",
+  },
+  {
+    eyebrow: "05 · The address",
+    lines: ["Rathore Group", "Real Estate."],
+    body: "Building residential landmarks with integrity since 1994.",
+  },
+];
 const stops = [0, 0.245, 0.485, 0.735, 0.955];
 type LoadState = "ready" | "loading" | "error";
 type Frame = ImageBitmap | HTMLImageElement;
@@ -671,6 +698,7 @@ export default function ScrollJourney() {
   }, []);
 
   const last = chapter === chapters.length - 1;
+  const activeCopy = chapterCopy[chapter] ?? chapterCopy[0];
   return (
     <section
       id="home"
@@ -678,7 +706,6 @@ export default function ScrollJourney() {
       ref={section}
       aria-label="Rathore Group Real Estate"
     >
-      <h1 className="sr-only">Rathore Group Real Estate</h1>
       <div className="journey-sticky">
         <picture className="journey-poster">
           <source
@@ -701,6 +728,20 @@ export default function ScrollJourney() {
         </picture>
         <canvas ref={canvas} className="journey-canvas" aria-hidden="true" />
         <div className="journey-shade" />
+        <div className="journey-copy" key={chapter}>
+          <div className="journey-eyebrow">
+            <i aria-hidden="true" />
+            <span>{activeCopy.eyebrow}</span>
+          </div>
+          <h1>
+            {activeCopy.lines.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </h1>
+          <div className="journey-description">
+            <p>{activeCopy.body}</p>
+          </div>
+        </div>
         {loadState !== "ready" && (
           <div className="journey-load-status" role="status" aria-live="polite">
             <span>{loadState === "error" ? "This scene could not load." : "Loading scene…"}</span>
