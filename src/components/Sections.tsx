@@ -638,13 +638,14 @@ export function CtaBand({ title = home.cta.title, eyebrow = home.cta.eyebrow }: 
 /** Projects page: status summary tiles, filter pills and a grid of cards. */
 export function ProjectsIndex() {
   const [filter, setFilter] = useState<ProjectStatus | "All">("All");
-  const groups = (filter === "All" ? statuses : [filter]).map((s) => ({ s, list: byStatus(s) })).filter((g) => g.list.length);
+  const activeStatuses = statuses.filter((s) => byStatus(s).length > 0);
+  const groups = (filter === "All" ? activeStatuses : [filter]).map((s) => ({ s, list: byStatus(s) })).filter((g) => g.list.length);
   return (
     <>
       <section className="section section--alt page-top">
         <div className="wrap">
-          <div className="fp__stats fp__stats--3">
-            {statuses.map((s) => (
+          <div className="fp__stats" style={{ gridTemplateColumns: `repeat(${activeStatuses.length}, 1fr)` }}>
+            {activeStatuses.map((s) => (
               <button key={s} className="fp__stat" data-active={filter === s} onClick={() => setFilter(filter === s ? "All" : s)}>
                 <span className="stats__value"><CountUp value={byStatus(s).length} duration={1} /></span>
                 <span className="fp__stat-name"><i className={`dot dot--${s}`} />{s}</span>
@@ -656,7 +657,7 @@ export function ProjectsIndex() {
       <section className="section">
         <div className="wrap">
           <div className="filters" role="group" aria-label="Filter projects">
-            {(["All", ...statuses] as const).map((s) => (
+            {(["All", ...activeStatuses] as const).map((s) => (
               <button key={s} className="filter" aria-pressed={filter === s} onClick={() => setFilter(s)}>
                 {s} <span>({s === "All" ? projects.length : byStatus(s).length})</span>
               </button>
@@ -678,32 +679,49 @@ export function ProjectsIndex() {
   );
 }
 
-/** Compact leadership cards: photo, role, name and a one-line note. */
+/** Leadership hierarchy: Founder/Chairman featured large on top, Directors in a compact 2-column row below. */
 export function Leadership() {
   return (
-    <section className="section section--alt" id="leadership">
+    <section className="section" id="leadership">
       <div className="wrap">
-        <SecHead eyebrow="Our leadership" title={["The people", "behind Rathore Group."]} />
+        <div className="leaders-head">
+          <Reveal><p className="eyebrow" style={{ justifyContent: "center", marginBottom: 18 }}>Our leadership</p></Reveal>
+          <h2 className="h-section"><MaskLines lines={["The people", "behind Rathore Group."]} accent={1} /></h2>
+        </div>
         <div className="leaders">
-          {leadership.map((l, i) => (
-            <Reveal key={l.name} delay={i * 0.08} distance={30}>
-              <article className="leader">
+          {leadership[0] && (
+            <Reveal delay={0} distance={30} className="leaders__lead">
+              <article className="leader leader--lead">
                 <div className="leader__media">
-                  <img src={l.photo} alt={l.name} width="667" height="1000" loading="lazy" decoding="async" />
-                  <span className="leader__no">{pad(i + 1)}</span>
+                  <img src={leadership[0].photo} alt={leadership[0].name} width="667" height="1000" loading="lazy" decoding="async" />
+                  <span className="leader__no">01 · Founder</span>
                 </div>
                 <div className="leader__body">
-                  <p className="leader__role">{l.role}</p>
-                  <h3 className="leader__name">{l.name}</h3>
-                  <p className="leader__note">{l.note}</p>
+                  <p className="leader__role">{leadership[0].role}</p>
+                  <h3 className="leader__name">{leadership[0].name}</h3>
+                  <p className="leader__note">{leadership[0].note}</p>
                 </div>
               </article>
             </Reveal>
-          ))}
+          )}
+          <div className="leaders__row">
+            {leadership.slice(1).map((l, i) => (
+              <Reveal key={l.name} delay={(i + 1) * 0.08} distance={30}>
+                <article className="leader">
+                  <div className="leader__media">
+                    <img src={l.photo} alt={l.name} width="667" height="1000" loading="lazy" decoding="async" />
+                    <span className="leader__no">{pad(i + 2)}</span>
+                  </div>
+                  <div className="leader__body">
+                    <p className="leader__role">{l.role}</p>
+                    <h3 className="leader__name">{l.name}</h3>
+                    <p className="leader__note">{l.note}</p>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
         </div>
-        <Reveal className="projects__more">
-          <Link className="btn btn--solid" href="/projects/">See every address <Arrow /></Link>
-        </Reveal>
       </div>
     </section>
   );

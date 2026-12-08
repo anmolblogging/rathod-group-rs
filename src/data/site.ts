@@ -93,16 +93,11 @@ export const cities: Record<string, [number, number]> = {
 /** The map position for a project, from `coords` or its `city`. */
 export const projectCoords = (p: Project) => p.coords ?? (p.city ? cities[p.city] : undefined);
 
-/** Residential projects as listed on the previous website (rathoregroup.co.in, Real estate → Residential). */
+/** Residential projects: the 3 featured developments. */
 export const projects: Project[] = [
-  { name: "21 Jewel", slug: "21-jewel", status: "Upcoming" },
-  { name: "Township", slug: "township", status: "Upcoming" },
-  { name: "Rita Palace", slug: "rita-palace", status: "Upcoming" },
   { name: "21 Square", slug: "21-square", status: "Ongoing" },
-  { name: "Adhrit", slug: "adhrit", status: "Ongoing" },
-  { name: "Ratan Galaxie", slug: "ratan-galaxie", status: "Completed" },
-  { name: "Ratan Villa", slug: "ratan-villa", status: "Completed" },
-  { name: "Ratan Paradise", slug: "ratan-paradise", status: "Completed" },
+  { name: "21 Jewel", slug: "21-jewel", status: "Upcoming" },
+  { name: "Rita Palace", slug: "rita-palace", status: "Upcoming" },
 ];
 
 export const projectImages = (p: Project) => [`/images/projects/${p.slug}.webp`, ...(p.gallery ?? [])];
@@ -137,7 +132,7 @@ export const home = {
     title: ["A selection of our work.", "Your next address."],
     body: "From homes we have delivered to addresses still rising, a few of the residential projects by Rathore Group.",
     /** Slugs shown as large cards on the homepage, in this order. */
-    featured: ["21-square", "adhrit", "21-jewel", "ratan-galaxie"],
+    featured: ["21-square", "21-jewel", "rita-palace"],
   },
   story: {
     eyebrow: "About Rathore Group",

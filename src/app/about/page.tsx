@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeading } from "@/components/PageHeading";
-import { MissionVision, Values, AboutStory, Milestones, Leadership, CtaBand } from "@/components/Sections";
+import { MissionVision, Values, AboutStory, Leadership, CtaBand } from "@/components/Sections";
 import { aboutPage } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -15,7 +15,6 @@ export default function Page() {
       <MissionVision />
       <Values />
       <AboutStory />
-      <Milestones />
       <Leadership />
       <CtaBand />
     </>
